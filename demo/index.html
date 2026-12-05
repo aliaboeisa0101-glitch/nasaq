@@ -28,7 +28,6 @@
 </div>
 <script>
 (async function () {
-  var total = 3;
   var bar = document.getElementById('bar');
   var msg = document.getElementById('msg');
   try {
@@ -51,12 +50,16 @@
       };
     }
     var b64 = '';
-    for (var i = 1; i <= total; i++) {
+    var loaded = 0;
+    for (var i = 1; i <= 24; i++) {
       var res = await fetch('parts/p' + i + '.b64', { cache: 'no-store' });
+      if (res.status === 404) break;
       if (!res.ok) throw new Error('parts/p' + i + '.b64 → HTTP ' + res.status);
       b64 += await res.text();
-      bar.style.width = Math.round((i / total) * 100) + '%';
+      loaded = i;
+      bar.style.width = Math.min(92, loaded * 20) + '%';
     }
+    if (!loaded) throw new Error('لم يتم العثور على أجزاء التطبيق');
     var clean = b64.replace(/[^A-Za-z0-9+/=]/g, '');
     var raw = atob(clean);
     var bytes = new Uint8Array(raw.length);
