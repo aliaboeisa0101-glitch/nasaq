@@ -31,6 +31,24 @@
   var bar = document.getElementById('bar');
   var msg = document.getElementById('msg');
   try {
+    // Static demo host: answer the optional server-status probe locally.
+    var realFetch = window.fetch ? window.fetch.bind(window) : null;
+    if (realFetch) {
+      window.fetch = function (input, init) {
+        var u = typeof input === 'string' ? input : (input && input.url) || '';
+        if (u.indexOf('/api/knowledge/status') !== -1) {
+          var body = JSON.stringify({
+            configured: false, connected: false, schemaReady: false,
+            pgvectorEnabled: false, cloudKnowledgeAvailable: false,
+            reason: 'STATIC_DEMO_HOST'
+          });
+          return Promise.resolve(new Response(body, {
+            status: 200, headers: { 'Content-Type': 'application/json' }
+          }));
+        }
+        return realFetch(input, init);
+      };
+    }
     var b64 = '';
     for (var i = 1; i <= total; i++) {
       var res = await fetch('parts/p' + i + '.b64', { cache: 'no-store' });
