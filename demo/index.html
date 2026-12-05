@@ -37,7 +37,7 @@
     if (realFetch) {
       window.fetch = function (input, init) {
         var u = typeof input === 'string' ? input : (input && input.url) || '';
-        if (u.indexOf('/api/knowledge/status') !== -1) {
+        if (/\/api\/[a-z-]+\/status$/.test(u)) {
           var body = JSON.stringify({
             configured: false, connected: false, schemaReady: false,
             pgvectorEnabled: false, cloudKnowledgeAvailable: false,
